@@ -1,0 +1,24 @@
+services:
+  rabbitmq:
+    image: rabbitmq:4-management
+    environment:
+      RABBITMQ_DEFAULT_USER: ${BROKER_USER:?execute o script}
+      RABBITMQ_DEFAULT_PASS: ${BROKER_PASSWORD:?execute o script}
+    volumes: [fila:/var/lib/rabbitmq]
+  api:
+    image: minha-app-cloud:2191-v1.0.0
+    build: .
+    ports: ['127.0.0.1:8080:8080']
+    volumes: [dados:/dados]
+  consumidor:
+    image: minha-app-cloud:2191-v1.0.0
+    command: python -u consumidor.py
+    restart: on-failure
+    depends_on: [rabbitmq]
+    environment:
+      BROKER_USER: ${BROKER_USER:?execute o script}
+      BROKER_PASSWORD: ${BROKER_PASSWORD:?execute o script}
+    volumes: [dados:/dados]
+volumes:
+  fila:
+  dados:
